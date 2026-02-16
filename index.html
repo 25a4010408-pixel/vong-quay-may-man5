@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Vòng Quay May Mắn</title>
+
+<style>
+body{
+    text-align:center;
+    font-family:Arial;
+    background:linear-gradient(to right,#ff9a9e,#fad0c4);
+}
+
+h1{
+    margin-top:20px;
+}
+
+input{
+    padding:10px;
+    font-size:16px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    margin-bottom:15px;
+}
+
+#wheelContainer{
+    position:relative;
+    width:400px;
+    height:400px;
+    margin:20px auto;
+}
+
+canvas{
+    border-radius:50%;
+    border:10px solid white;
+    transition:transform 5s cubic-bezier(0.33,1,0.68,1);
+}
+
+/* MŨI TÊN HƯỚNG VÀO TRONG */
+.pointer{
+    position:absolute;
+    top:-5px;
+    left:50%;
+    transform:translateX(-50%) rotate(180deg);
+    width:0;
+    height:0;
+    border-left:20px solid transparent;
+    border-right:20px solid transparent;
+    border-top:40px solid red;
+    z-index:10;
+}
+
+button{
+    padding:15px 30px;
+    font-size:18px;
+    background:red;
+    color:white;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+button:disabled{
+    background:gray;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎉 Vòng Quay May Mắn 🎉</h1>
+
+<input type="text" id="username" placeholder="Nhập tên của bạn">
+
+<div id="wheelContainer">
+    <div class="pointer"></div>
+    <canvas id="wheel" width="400" height="400"></canvas>
+</div>
+
+<button onclick="spin()">Quay Ngay</button>
+
+<script>
+const prizes = [
+    "10K",
+    "20K",
+    "50K",
+    "100K",
+    "200K",
+    "500K",
+    "Chúc bạn may mắn lần sau"
+];
+
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+
+const size = 400;
+const center = size/2;
+const radius = size/2;
+const sliceDeg = 360/prizes.length;
+
+let currentRotation = 0;
+
+/* VẼ BẮT ĐẦU TỪ -90° (12 GIỜ) */
+function drawWheel(){
+
+    for(let i=0;i<prizes.length;i++){
+
+        let start = (-90 + i*sliceDeg) * Math.PI/180;
+        let end = (-90 + (i+1)*sliceDeg) * Math.PI/180;
+
+        ctx.beginPath();
+        ctx.moveTo(center,center);
+        ctx.arc(center,center,radius,start,end);
+        ctx.fillStyle = `hsl(${i*50},70%,50%)`;
+        ctx.fill();
+        ctx.closePath();
+
+        ctx.save();
+        ctx.translate(center,center);
+        ctx.rotate(start + (end-start)/2);
+        ctx.textAlign="right";
+        ctx.fillStyle="white";
+        ctx.font="16px Arial";
+        ctx.fillText(prizes[i], radius-20,5);
+        ctx.restore();
+    }
+}
+
+drawWheel();
+
+function spin(){
+
+    const name = document.getElementById("username").value.trim();
+
+    if(name === ""){
+        alert("Vui lòng nhập tên!");
+        return;
+    }
+
+    if(localStorage.getItem("played_"+name)){
+        alert("Bạn đã quay rồi!");
+        return;
+    }
+
+    const button = document.querySelector("button");
+    button.disabled = true;
+
+    const randomIndex = Math.floor(Math.random()*prizes.length);
+
+    const extraSpins = 5;
+
+    /* TÍNH GÓC CHÍNH XÁC */
+    const targetDeg = 360 - (randomIndex * sliceDeg) - sliceDeg/2;
+
+    const totalRotation = extraSpins*360 + targetDeg;
+
+    currentRotation += totalRotation;
+
+    canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+    setTimeout(()=>{
+        alert("🎉 "+name+" trúng: "+prizes[randomIndex]);
+        localStorage.setItem("played_"+name, prizes[randomIndex]);
+        button.disabled = false;
+    },5000);
+}
+</script>
+
+</body>
+</html>
+
